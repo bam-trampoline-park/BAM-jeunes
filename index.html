@@ -80,18 +80,21 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 const PROGRAMME = {
   bases: { titre: "Bases", groupes: {
     "Sauts": [["Saut droit stable sur la croix",0]],
-    "Rotations latérales": [["Saut vrillé 180°",0.5],["Saut vrillé 360°",1],["Saut vrillé 540°",1.5],["Saut vrillé 720°",2],["Saut vrillé 900°",2.5],["Saut vrillé 1080°",3],["Saut vrillé 1260°",3.5],["Saut vrillé 1440°",4],["Saut vrillé 1620°",4.5],["Saut vrillé 1800°",5]],
+    "Rotations latérales": [["Saut vrillé 180°",0.5],["Saut vrillé 360°",1],["Saut vrillé 540°",1.5],["Saut vrillé 720°",2],["Saut vrillé 900°",2.5],["Saut vrillé 1080°",3],["Saut vrillé 1260°",3.5,2],["Saut vrillé 1440°",4,2],["Saut vrillé 1620°",4.5,2],["Saut vrillé 1800°",5,2]],
     "Chutes": [["Tombé fesses",0.25],["Tombé fesses ×5 enchaînés",2],["Tombé fesses ×10 enchaînés",3],["Tombé genoux",0.25],["Tombé genoux ×5 enchaînés",2],["Tombé genoux ×10 enchaînés",3],["Tombé ventre",0.75],["Tombé ventre ×5 enchaînés",2],["Tombé ventre ×10 enchaînés",3],["Tombé dos",0.75],["Tombé dos ×5 enchaînés",2],["Tombé dos ×10 enchaînés",3]],
     "Remontées": [["Fesses → debout",0.25],["Genoux → debout",0.25],["Ventre → debout",0.75],["Dos → debout",0.75]],
     "Déclinaisons": [["Fesses – ½ tour – fesses",1],["Fesses – vrille – fesses",1.5],["Ventre – ½ tour – dos",0.5],["Dos – ½ tour – ventre",0.5],["Ventre – demi-tour – ventre",0.5],["Dos – ½ vrille – debout",1.25]],
     "Bascules": [["¾ avant → dos",2.25],["¾ arrière → ventre",2.25],["Cody (ventre → 1¼ arrière)",3.75],["Ball-out (dos → 1¼ avant)",3.75]]
   }},
   figures: { titre: "Figures", groupes: {
-    "Avant": [["Salto avant",3],["Barani (avant ½ vrille)",3.5],["Avant 1 vrille",4],["Rudi (avant 1,5 vrille)",4.5],["Avant 2 vrilles",5],["Randy (avant 2,5 vrilles)",5.5],["Avant 3 vrilles",6],["Adolph (avant 3,5 vrilles)",6.5],["Avant 4 vrilles",7],["Barani ball-out",4.25],["Prépa double (1¾ avant → dos)",5.25],["Double avant",6],["Fliffis barani (double avant ½ vrille)",6.5]],
-    "Arrière": [["Salto arrière",3],["Arrière ½ vrille",3.5],["Full (arrière 1 vrille)",4],["Arrière 1,5 vrille",4.5],["Arrière 2 vrilles",5],["Arrière 2,5 vrilles",5.5],["Arrière 3 vrilles",6],["Arrière 3,5 vrilles",6.5],["Arrière 4 vrilles",7],["Double arrière",6],["Full-in",7],["Full-full",8]],
-    "Side": [["Side flip",3],["Side ½ vrille",3.5],["Side 1 vrille",4]]
+    "Avant": [["Salto avant",3],["Barani (avant ½ vrille)",3.5],["Avant 1 vrille",4],["Rudi (avant 1,5 vrille)",4.5],["Avant 2 vrilles",5],["Randy (avant 2,5 vrilles)",5.5,2],["Avant 3 vrilles",6,2],["Adolph (avant 3,5 vrilles)",6.5,2],["Avant 4 vrilles",7,2],["Barani ball-out",4.25],["Prépa double (1¾ avant → dos)",5.25]],
+    "Arrière": [["Salto arrière",3],["Arrière ½ vrille",3.5],["Full (arrière 1 vrille)",4],["Arrière 1,5 vrille",4.5],["Double full (arrière 2 vrilles)",5],["Arrière 2,5 vrilles",5.5,2],["Triple full (arrière 3 vrilles)",6,2],["Arrière 3,5 vrilles",6.5,2],["Arrière 4 vrilles",7,2]],
+    "Side": [["Side flip",3],["Side ½ vrille",3.5],["Side 1 vrille",4]],
+    "Doubles": [["Double avant",6],["Double arrière",6],["Barani-out (double avant, ½ vrille dans le 2e)",6.5],["Full-in (double arrière, 1 vrille dans le 1er)",7],["Full-out (double arrière, 1 vrille dans le 2e)",7,2],["Half-in half-out (½ + ½ vrille)",7,2],["Rudi-out (double avant, 1,5 vrille dans le 2e)",7.5,2],["Full-full (1 + 1 vrille)",8],["Double full-in (2 vrilles dans le 1er)",8,2],["Half-in Rudi-out (½ + 1,5 vrille)",8,2],["Randy-out (double avant, 2,5 vrilles dans le 2e)",8.5,2],["Miller (full – double full, 3 vrilles)",9,2]],
+    "Triples": [["Triple avant",9,2],["Triple arrière",9,2],["Triffis barani (triple, ½ vrille)",9.5,2],["Half-in half-out triffis (1 vrille)",10,2],["Full-in triffis (1 vrille dans le 1er)",10,2],["Triffis Rudi-out (1,5 vrille dans le dernier)",10.5,2],["Full-in full-out triffis (2 vrilles)",11,2]]
   }}
 };
+/* 3e valeur = 2 : visible seulement en affichage « Complet ». Sans 3e valeur : visible aussi en « Jeunes ». */
 const TESTS = {
   speedrun: {titre:"Speedrun", info:"Parcours fixe — le plus rapide gagne", mieux:"bas"},
   bonds:    {titre:"10 bonds", info:"Départ pieds serrés, grande toile — le plus long gagne", mieux:"haut"}
@@ -105,16 +108,19 @@ function migrer(){
   db.groupes=db.groupes||[]; db.jeunes=db.jeunes||[];
   const orphelins=db.jeunes.filter(j=>!db.groupes.some(g=>g.id===j.gid));
   if(orphelins.length){ const g={id:uid(),nom:"Mon groupe"}; db.groupes.push(g); orphelins.forEach(j=>j.gid=g.id) }
+  db.groupes.forEach(g=>{ if(!g.niv) g.niv="jeune" });
 }
+const G=id=>db.groupes.find(g=>g.id===id), J=id=>db.jeunes.find(j=>j.id===id);
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)) }catch(e){ alert("Impossible d'enregistrer sur ce téléphone.") } }
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>d?new Date(d).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"";
 const fmtP=n=>(Math.round(n*100)/100).toLocaleString("fr-FR");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const allItems=()=>Object.entries(PROGRAMME).flatMap(([s,sec])=>Object.entries(sec.groupes).flatMap(([g,l])=>l.map(([n,p])=>({id:s+"|"+n,s,g,n,p}))));
-function score(j){ const it=allItems(); let pts=0,nb=0; it.forEach(i=>{ if(j.valid[i.id]){pts+=i.p;nb++} }); return {pts,nb,tot:it.length} }
-const G=id=>db.groupes.find(g=>g.id===id), J=id=>db.jeunes.find(j=>j.id===id);
+const allItems=()=>Object.entries(PROGRAMME).flatMap(([s,sec])=>Object.entries(sec.groupes).flatMap(([g,l])=>l.map(([n,p,v])=>({id:s+"|"+n,s,g,n,p,v:v||1}))));
+const complet=j=>(G(j.gid)||{}).niv==="complet";
+const vis=(j,v)=>complet(j)||(v||1)===1;
+function score(j){ const it=allItems().filter(i=>vis(j,i.v)); let pts=0,nb=0; it.forEach(i=>{ if(j.valid[i.id]){pts+=i.p;nb++} }); return {pts,nb,tot:it.length} }
 migrer(); save();
 
 /* ---------- navigation ---------- */
@@ -127,10 +133,10 @@ function render(){
     H.innerHTML=`<span class="logo">BAM</span><h1>Mes groupes</h1><button class="btn small ghost" onclick="go({name:'reglages'})">⚙︎</button>`;
     A.innerHTML = db.groupes.length? db.groupes.map(g=>{const n=db.jeunes.filter(j=>j.gid===g.id).length;return `
       <button class="kid" style="width:100%;text-align:left" onclick="go({name:'groupe',id:'${g.id}'})">
-        <div style="flex:1"><div class="name">${esc(g.nom)}</div><div class="sub">${n} jeune${n>1?"s":""}</div></div>
+        <div style="flex:1"><div class="name">${esc(g.nom)}</div><div class="sub">${g.niv==="complet"?"Complet":"Jeunes"} · ${n} jeune${n>1?"s":""}</div></div>
         <div class="pts">›</div></button>`}).join("")
       : `<div class="empty">Aucun groupe pour l'instant.<br><br>Appuie sur <b>+</b> pour créer ton premier groupe<br>(ex. « 8-10 ans mercredi »).</div>`;
-    A.innerHTML+=`<button class="btn fab" onclick="saisir('Nouveau groupe','Nom du groupe',okGroupe)">+</button>`;
+    A.innerHTML+=`<button class="btn fab" onclick="nouveauGroupe()">+</button>`;
   }
   else if(view.name==="groupe"){
     const g=G(view.id); if(!g) return go({name:"groupes"});
@@ -162,7 +168,8 @@ function render(){
           return `<div><span>${fmtD(x.d)}</span><span class="${x.v===best?"best":""}">${x.v.toFixed(2)} s${diff}</span><button class="del" onclick="delChrono('${j.id}','${k}','${x.id}')">✕</button></div>`}).join("")}</div></div>`}).join("");
     } else {
       const sec=PROGRAMME[view.tab];
-      h+=Object.entries(sec.groupes).map(([g,l])=>{
+      h+=Object.entries(sec.groupes).map(([g,l0])=>{
+        const l=l0.filter(x=>vis(j,x[2])); if(!l.length) return "";
         const ok=l.filter(([n])=>j.valid[view.tab+"|"+n]).length;
         const key=view.tab+"|"+g, open=ouverts.has(key);
         return `<button class="cat" onclick="plier('${esc(key).replace(/'/g,"\\'")}')"><span class="fl">${open?"▾":"▸"}</span><span class="cn">${esc(g)}</span><span class="cc">${ok}/${l.length}</span></button>`+(open?l.map(([n,p])=>{const id=view.tab+"|"+n,d=j.valid[id];
@@ -177,7 +184,7 @@ function render(){
       <div class="row"><button class="btn" onclick="exporter()">Sauvegarder</button><button class="btn ghost" onclick="document.getElementById('imp').click()">Restaurer</button></div>
       <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importer(this)"></div>
       <div class="card"><h2 style="margin-top:0">Barème</h2><p class="note">Saut 0 · fesses/genoux 0,25 · ventre/dos 0,75 · ½ vrille 0,5 · salto 3 (¼ de salto 0,75).</p></div>
-      <div class="card"><h2 style="margin-top:0">Version</h2><p class="note">BAM Jeune — v2 coach (groupes). Listes de figures provisoires.</p></div>`;
+      <div class="card"><h2 style="margin-top:0">Version</h2><p class="note">BAM Jeune — v3 coach (groupes, affichage Jeunes / Complet). Listes de figures provisoires.</p></div>`;
   }
 }
 
@@ -191,17 +198,25 @@ function saisir(titre,ph,ok,val=""){
   const f=()=>{const n=i.value.trim(); if(!n) return; ok(n); dlg.close(); render()};
   document.getElementById("okb").onclick=f; i.onkeydown=e=>{if(e.key==="Enter")f()};
 }
-function okGroupe(n){ db.groupes.push({id:uid(),nom:n}); save() }
+function nivChoix(cur){ return `<p class="note" style="margin:14px 0 6px">Affichage</p><div class="row"><button type="button" class="btn ${cur==="jeune"?"":"ghost"}" style="flex:1" data-niv="jeune" onclick="pickNiv(this)">Jeunes<br><small style="font-weight:500">jusqu'aux doubles</small></button><button type="button" class="btn ${cur==="complet"?"":"ghost"}" style="flex:1" data-niv="complet" onclick="pickNiv(this)">Complet<br><small style="font-weight:500">jusqu'aux triples</small></button></div>` }
+function pickNiv(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("ghost",x!==b)); b.parentNode.dataset.niv=b.dataset.niv }
+const nivLu=()=>{ const r=document.querySelector("#dlg [data-niv]").parentNode; return r.dataset.niv||r.querySelector("button:not(.ghost)").dataset.niv };
+function nouveauGroupe(){
+  const d=document.getElementById("dlg");
+  d.innerHTML=`<h3 style="margin-top:0">Nouveau groupe</h3><input id="nom" placeholder="Nom du groupe (ex. 8-10 ans mercredi)" autocomplete="off">${nivChoix("jeune")}<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="okGroupe()">Créer</button></div>`;
+  d.showModal(); setTimeout(()=>document.getElementById("nom").focus(),50);
+}
+function okGroupe(){ const n=document.getElementById("nom").value.trim(); if(!n) return; db.groupes.push({id:uid(),nom:n,niv:nivLu()}); save(); dlg.close(); render() }
 function okJeune(n){ db.jeunes.push({id:uid(),gid:view.id,nom:n,valid:{},chronos:{}}); save() }
 function toggle(jid,id){ const j=J(jid); if(j.valid[id]) { if(!confirm("Retirer la validation ?")) return; delete j.valid[id] } else j.valid[id]=today(); save(); const y=scrollY; render(); scrollTo(0,y) }
 function addChrono(jid,k){ const el=document.getElementById("in-"+k); const v=parseFloat(String(el.value).replace(",",".")); if(!(v>0)) return; const j=J(jid); (j.chronos[k]=j.chronos[k]||[]).push({id:uid(),d:new Date().toISOString(),v}); save(); render() }
 function delChrono(jid,k,cid){ if(!confirm("Supprimer ce chrono ?")) return; const j=J(jid); j.chronos[k]=j.chronos[k].filter(x=>x.id!==cid); save(); render() }
 function optionsGroupe(gid){
   const g=G(gid), d=document.getElementById("dlg");
-  d.innerHTML=`<h3 style="margin-top:0">Groupe</h3><input id="nom" value="${esc(g.nom)}"><div class="row" style="margin-top:14px;justify-content:space-between"><button class="del" onclick="supprGroupe('${gid}')">Supprimer</button><span class="row"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="renomGroupe('${gid}')">OK</button></span></div>`;
+  d.innerHTML=`<h3 style="margin-top:0">Groupe</h3><input id="nom" value="${esc(g.nom)}">${nivChoix(g.niv)}<div class="row" style="margin-top:14px;justify-content:space-between"><button class="del" onclick="supprGroupe('${gid}')">Supprimer</button><span class="row"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="renomGroupe('${gid}')">OK</button></span></div>`;
   d.showModal();
 }
-function renomGroupe(gid){ const n=document.getElementById("nom").value.trim(); if(n){G(gid).nom=n; save()} dlg.close(); render() }
+function renomGroupe(gid){ const n=document.getElementById("nom").value.trim(); if(n) G(gid).nom=n; G(gid).niv=nivLu(); save(); dlg.close(); render() }
 function supprGroupe(gid){ const n=db.jeunes.filter(j=>j.gid===gid).length; if(!confirm(n?`Supprimer ce groupe et ses ${n} jeune(s), avec toute leur progression ?`:"Supprimer ce groupe ?")) return; db.jeunes=db.jeunes.filter(j=>j.gid!==gid); db.groupes=db.groupes.filter(g=>g.id!==gid); save(); dlg.close(); go({name:"groupes"}) }
 function optionsJeune(jid){
   const j=J(jid), d=document.getElementById("dlg");

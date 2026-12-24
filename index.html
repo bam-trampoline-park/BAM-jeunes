@@ -34,6 +34,11 @@ main{padding:14px 16px 90px;max-width:720px;margin:0 auto}
 .tabs{display:flex;gap:6px;margin:4px 0 14px;overflow-x:auto}
 .tabs button{background:var(--k2);border-radius:20px;padding:9px 14px;font-weight:600;font-size:14px;white-space:nowrap}
 .tabs button.on{background:var(--g)}
+
+.cat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--k3);border-radius:12px;padding:14px;margin:10px 0 6px;font-weight:700}
+.cat .fl{color:var(--g);width:16px;font-size:16px}
+.cat .cn{flex:1;text-transform:uppercase;letter-spacing:.05em;font-size:15px}
+.cat .cc{color:var(--m);font-weight:500;font-size:14px}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--g);margin:22px 0 8px;display:flex;justify-content:space-between}
 h2 span{color:var(--m);text-transform:none;letter-spacing:0;font-weight:500}
 .item{display:flex;align-items:center;gap:12px;background:var(--k2);border-radius:12px;padding:12px 14px;margin-bottom:6px;width:100%;text-align:left}
@@ -67,27 +72,24 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <dialog id="dlg"></dialog>
 <script>
 /* ============================================================
-   LISTES PROVISOIRES — à remplacer par le contenu des fiches.
-   Format : [nom, points]
+   BARÈME BAM (v2)
+   Saut 0 · tombé/remontée fesses-genoux 0,25 · ventre-dos 0,75 (¼ salto)
+   ½ vrille 0,5 · salto 3 (¼ salto = 0,75)
+   Listes provisoires : à ajuster avec les fiches.  Format : [nom, points]
    ============================================================ */
 const PROGRAMME = {
-  bases: {
-    titre: "Bases",
-    groupes: {
-      "Sauts": [["Saut droit stable sur la croix",1],["Saut groupé",1],["Saut carpé écart",1],["Saut carpé",1],["Demi-vrille (180°)",1],["Vrille complète (360°)",2]],
-      "Chutes": [["Tomber fesses",1],["Tomber genoux",1],["Tomber ventre",1],["Tomber dos",1]],
-      "Déclinaisons": [["Fesses – demi-tour – fesses",2],["Genoux – ventre",2],["Ventre – demi-tour – dos",2],["Ventre – demi-tour – ventre",2],["Dos – demi-tour – ventre",2]],
-      "Bascules & rotations": [["Bascule avant",2],["Bascule arrière",2],["Rotation latérale",2]]
-    }
-  },
-  figures: {
-    titre: "Figures",
-    groupes: {
-      "Avant": [["Salto avant groupé",3],["Salto avant carpé",4],["Salto avant tendu",4],["Barani",5],["Avant 1 vrille",6],["Rudi (avant 1,5 vrille)",7],["Double avant groupé",8],["Double avant carpé",9]],
-      "Arrière": [["Salto arrière groupé",3],["Salto arrière carpé",4],["Salto arrière tendu",4],["Arrière 1/2 vrille",5],["Arrière 1 vrille",6],["Arrière 2 vrilles",8],["Double arrière groupé",8],["Double arrière carpé",9]],
-      "Side": [["Side flip groupé",3],["Side flip tendu",4],["Side flip 1/2 vrille",5],["Cork (side 1 vrille)",7]]
-    }
-  }
+  bases: { titre: "Bases", groupes: {
+    "Sauts": [["Saut droit stable sur la croix",0],["Demi-vrille (180°)",0.5],["Vrille (360°)",1],["1,5 vrille (540°)",1.5],["2 vrilles (720°)",2]],
+    "Chutes": [["Tombé fesses",0.25],["Tombé genoux",0.25],["Tombé ventre",0.75],["Tombé dos",0.75]],
+    "Remontées": [["Fesses → debout",0.25],["Genoux → debout",0.25],["Ventre → debout",0.75],["Dos → debout",0.75]],
+    "Déclinaisons": [["Fesses – ½ tour – fesses",1],["Fesses – vrille – fesses",1.5],["Ventre – ½ tour – dos",0.5],["Dos – ½ tour – ventre",0.5],["Ventre – demi-tour – ventre",0.5],["Dos – ½ vrille – debout",1.25]],
+    "Bascules": [["¾ avant → dos",2.25],["¾ arrière → ventre",2.25],["Cody (ventre → 1¼ arrière)",3.75],["Ball-out (dos → 1¼ avant)",3.75]]
+  }},
+  figures: { titre: "Figures", groupes: {
+    "Avant": [["Salto avant",3],["Barani",3.5],["Avant 1 vrille",4],["Barani ball-out",4.25],["Rudi (avant 1,5 vrille)",4.5],["Prépa double (1¾ avant → dos)",5.25],["Double avant",6],["Fliffis barani (double avant ½ vrille)",6.5]],
+    "Arrière": [["Salto arrière",3],["Arrière ½ vrille",3.5],["Full (arrière 1 vrille)",4],["Arrière 2 vrilles",5],["Double arrière",6],["Full-in",7],["Full-full",8]],
+    "Side": [["Side flip",3],["Side ½ vrille",3.5],["Side 1 vrille",4]]
+  }}
 };
 const TESTS = {
   speedrun: {titre:"Speedrun", info:"Parcours fixe — le plus rapide gagne", mieux:"bas"},
@@ -96,39 +98,57 @@ const TESTS = {
 
 /* ---------- données ---------- */
 const KEY="bam-suivi-v1";
-let db={jeunes:[]};
+let db={groupes:[],jeunes:[]};
 try{ db=JSON.parse(localStorage.getItem(KEY))||db }catch(e){}
+function migrer(){
+  db.groupes=db.groupes||[]; db.jeunes=db.jeunes||[];
+  const orphelins=db.jeunes.filter(j=>!db.groupes.some(g=>g.id===j.gid));
+  if(orphelins.length){ const g={id:uid(),nom:"Mon groupe"}; db.groupes.push(g); orphelins.forEach(j=>j.gid=g.id) }
+}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)) }catch(e){ alert("Impossible d'enregistrer sur ce téléphone.") } }
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>d?new Date(d).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"";
+const fmtP=n=>(Math.round(n*100)/100).toLocaleString("fr-FR");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const allItems=()=>Object.entries(PROGRAMME).flatMap(([s,sec])=>Object.entries(sec.groupes).flatMap(([g,l])=>l.map(([n,p])=>({id:s+"|"+n,s,g,n,p}))));
 function score(j){ const it=allItems(); let pts=0,nb=0; it.forEach(i=>{ if(j.valid[i.id]){pts+=i.p;nb++} }); return {pts,nb,tot:it.length} }
+const G=id=>db.groupes.find(g=>g.id===id), J=id=>db.jeunes.find(j=>j.id===id);
+migrer(); save();
 
 /* ---------- navigation ---------- */
-let view={name:"liste"};
+let view={name:"groupes"};
 function go(v){ view=v; render(); window.scrollTo(0,0) }
 
 function render(){
   const H=document.getElementById("hdr"), A=document.getElementById("app");
-  if(view.name==="liste"){
-    H.innerHTML=`<span class="logo">BAM</span><h1>Mes jeunes</h1><button class="btn small ghost" onclick="go({name:'reglages'})">⚙︎</button>`;
-    const js=[...db.jeunes].sort((a,b)=>score(b).pts-score(a).pts);
+  if(view.name==="groupes"){
+    H.innerHTML=`<span class="logo">BAM</span><h1>Mes groupes</h1><button class="btn small ghost" onclick="go({name:'reglages'})">⚙︎</button>`;
+    A.innerHTML = db.groupes.length? db.groupes.map(g=>{const n=db.jeunes.filter(j=>j.gid===g.id).length;return `
+      <button class="kid" style="width:100%;text-align:left" onclick="go({name:'groupe',id:'${g.id}'})">
+        <div style="flex:1"><div class="name">${esc(g.nom)}</div><div class="sub">${n} jeune${n>1?"s":""}</div></div>
+        <div class="pts">›</div></button>`}).join("")
+      : `<div class="empty">Aucun groupe pour l'instant.<br><br>Appuie sur <b>+</b> pour créer ton premier groupe<br>(ex. « 8-10 ans mercredi »).</div>`;
+    A.innerHTML+=`<button class="btn fab" onclick="saisir('Nouveau groupe','Nom du groupe',okGroupe)">+</button>`;
+  }
+  else if(view.name==="groupe"){
+    const g=G(view.id); if(!g) return go({name:"groupes"});
+    H.innerHTML=`<button class="back" onclick="go({name:'groupes'})">‹</button><h1>${esc(g.nom)}</h1><button class="btn small ghost" onclick="optionsGroupe('${g.id}')">⋯</button>`;
+    const js=db.jeunes.filter(j=>j.gid===g.id).sort((a,b)=>score(b).pts-score(a).pts);
     A.innerHTML = js.length? js.map(j=>{const s=score(j);return `
       <button class="kid" style="width:100%;text-align:left" onclick="go({name:'jeune',id:'${j.id}',tab:'bases'})">
         <div style="flex:1"><div class="name">${esc(j.nom)}</div>
         <div class="sub">${s.nb} / ${s.tot} validés</div>
         <div class="bar"><i style="width:${s.tot?100*s.nb/s.tot:0}%"></i></div></div>
-        <div class="pts">${s.pts}<small>points</small></div></button>`}).join("")
-      : `<div class="empty">Aucun jeune pour l'instant.<br><br>Appuie sur <b>+</b> pour en ajouter.</div>`;
-    A.innerHTML+=`<button class="btn fab" onclick="ajouter()">+</button>`;
+        <div class="pts">${fmtP(s.pts)}<small>points</small></div></button>`}).join("")
+      : `<div class="empty">Aucun jeune dans ce groupe.<br><br>Appuie sur <b>+</b> pour ajouter un prénom.</div>`;
+    A.innerHTML+=`<button class="btn fab" onclick="saisir('Nouveau jeune','Prénom (ou pseudo)',okJeune)">+</button>`;
   }
   else if(view.name==="jeune"){
-    const j=db.jeunes.find(x=>x.id===view.id); if(!j) return go({name:"liste"});
+    const j=J(view.id); if(!j) return go({name:"groupes"});
     const s=score(j);
-    H.innerHTML=`<button class="back" onclick="go({name:'liste'})">‹</button><h1>${esc(j.nom)}</h1><button class="btn small ghost" onclick="optionsJeune('${j.id}')">⋯</button>`;
-    let h=`<div class="stats"><div class="stat"><b>${s.pts}</b><span>points</span></div><div class="stat"><b>${s.nb}</b><span>validés</span></div><div class="stat"><b>${s.tot-s.nb}</b><span>à travailler</span></div></div>
+    H.innerHTML=`<button class="back" onclick="go({name:'groupe',id:'${j.gid}'})">‹</button><h1>${esc(j.nom)}</h1><button class="btn small ghost" onclick="optionsJeune('${j.id}')">⋯</button>`;
+    let h=`<div class="stats"><div class="stat"><b>${fmtP(s.pts)}</b><span>points</span></div><div class="stat"><b>${s.nb}</b><span>validés</span></div><div class="stat"><b>${s.tot-s.nb}</b><span>à travailler</span></div></div>
     <div class="tabs">${["bases","figures","tests"].map(t=>`<button class="${view.tab===t?"on":""}" onclick="view.tab='${t}';render()">${t==="tests"?"Tests":PROGRAMME[t].titre}</button>`).join("")}</div>`;
     if(view.tab==="tests"){
       h+=Object.entries(TESTS).map(([k,t])=>{
@@ -143,41 +163,55 @@ function render(){
       const sec=PROGRAMME[view.tab];
       h+=Object.entries(sec.groupes).map(([g,l])=>{
         const ok=l.filter(([n])=>j.valid[view.tab+"|"+n]).length;
-        return `<h2>${esc(g)}<span>${ok}/${l.length}</span></h2>`+l.map(([n,p])=>{const id=view.tab+"|"+n,d=j.valid[id];
-          return `<button class="item ${d?"ok":""}" onclick="toggle('${j.id}','${esc(id).replace(/'/g,"\\'")}')"><span class="box"></span><span class="lbl">${esc(n)}${d?`<span class="d">Validé le ${fmtD(d)}</span>`:""}</span><span class="p">${p} pt${p>1?"s":""}</span></button>`}).join("")}).join("");
+        const key=view.tab+"|"+g, open=ouverts.has(key);
+        return `<button class="cat" onclick="plier('${esc(key).replace(/'/g,"\\'")}')"><span class="fl">${open?"▾":"▸"}</span><span class="cn">${esc(g)}</span><span class="cc">${ok}/${l.length}</span></button>`+(open?l.map(([n,p])=>{const id=view.tab+"|"+n,d=j.valid[id];
+          return `<button class="item ${d?"ok":""}" onclick="toggle('${j.id}','${esc(id).replace(/'/g,"\\'")}')"><span class="box"></span><span class="lbl">${esc(n)}${d?`<span class="d">Validé le ${fmtD(d)}</span>`:""}</span><span class="p">${fmtP(p)} pt${p>1?"s":""}</span></button>`}).join(""):"")}).join("");
     }
     A.innerHTML=h;
   }
   else if(view.name==="reglages"){
-    H.innerHTML=`<button class="back" onclick="go({name:'liste'})">‹</button><h1>Réglages</h1>`;
+    H.innerHTML=`<button class="back" onclick="go({name:'groupes'})">‹</button><h1>Réglages</h1>`;
     A.innerHTML=`<div class="card"><h2 style="margin-top:0">Sauvegarde</h2>
       <p class="note">Les données sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde régulièrement : si le navigateur est vidé, tout est perdu.</p>
       <div class="row"><button class="btn" onclick="exporter()">Sauvegarder</button><button class="btn ghost" onclick="document.getElementById('imp').click()">Restaurer</button></div>
       <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importer(this)"></div>
-      <div class="card"><h2 style="margin-top:0">Version</h2><p class="note">BAM Jeune — v1 coach. Listes de figures provisoires.</p></div>`;
+      <div class="card"><h2 style="margin-top:0">Barème</h2><p class="note">Saut 0 · fesses/genoux 0,25 · ventre/dos 0,75 · ½ vrille 0,5 · salto 3 (¼ de salto 0,75).</p></div>
+      <div class="card"><h2 style="margin-top:0">Version</h2><p class="note">BAM Jeune — v2 coach (groupes). Listes de figures provisoires.</p></div>`;
   }
 }
 
 /* ---------- actions ---------- */
-function ajouter(){
+const ouverts=new Set();
+function plier(k){ ouverts.has(k)?ouverts.delete(k):ouverts.add(k); const y=scrollY; render(); scrollTo(0,y) }
+function saisir(titre,ph,ok,val=""){
   const d=document.getElementById("dlg");
-  d.innerHTML=`<h3 style="margin-top:0">Nouveau jeune</h3><input id="nom" placeholder="Prénom (ou pseudo)" autocomplete="off"><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="okAjout()">Ajouter</button></div>`;
-  d.showModal(); setTimeout(()=>document.getElementById("nom").focus(),50);
-  document.getElementById("nom").onkeydown=e=>{if(e.key==="Enter")okAjout()};
+  d.innerHTML=`<h3 style="margin-top:0">${titre}</h3><input id="nom" placeholder="${ph}" autocomplete="off" value="${esc(val)}"><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" id="okb">OK</button></div>`;
+  d.showModal(); const i=document.getElementById("nom"); setTimeout(()=>i.focus(),50);
+  const f=()=>{const n=i.value.trim(); if(!n) return; ok(n); dlg.close(); render()};
+  document.getElementById("okb").onclick=f; i.onkeydown=e=>{if(e.key==="Enter")f()};
 }
-function okAjout(){ const n=document.getElementById("nom").value.trim(); if(!n) return; db.jeunes.push({id:uid(),nom:n,valid:{},chronos:{}}); save(); dlg.close(); render() }
-function toggle(jid,id){ const j=db.jeunes.find(x=>x.id===jid); if(j.valid[id]) { if(!confirm("Retirer la validation ?")) return; delete j.valid[id] } else j.valid[id]=today(); save(); const y=scrollY; render(); scrollTo(0,y) }
-function addChrono(jid,k){ const el=document.getElementById("in-"+k); const v=parseFloat(String(el.value).replace(",",".")); if(!(v>0)) return; const j=db.jeunes.find(x=>x.id===jid); (j.chronos[k]=j.chronos[k]||[]).push({id:uid(),d:new Date().toISOString(),v}); save(); render() }
-function delChrono(jid,k,cid){ if(!confirm("Supprimer ce chrono ?")) return; const j=db.jeunes.find(x=>x.id===jid); j.chronos[k]=j.chronos[k].filter(x=>x.id!==cid); save(); render() }
-function optionsJeune(jid){
-  const j=db.jeunes.find(x=>x.id===jid), d=document.getElementById("dlg");
-  d.innerHTML=`<h3 style="margin-top:0">${esc(j.nom)}</h3><input id="nom" value="${esc(j.nom)}"><div class="row" style="margin-top:14px;justify-content:space-between"><button class="del" onclick="supprimer('${jid}')">Supprimer</button><span class="row"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="renommer('${jid}')">OK</button></span></div>`;
+function okGroupe(n){ db.groupes.push({id:uid(),nom:n}); save() }
+function okJeune(n){ db.jeunes.push({id:uid(),gid:view.id,nom:n,valid:{},chronos:{}}); save() }
+function toggle(jid,id){ const j=J(jid); if(j.valid[id]) { if(!confirm("Retirer la validation ?")) return; delete j.valid[id] } else j.valid[id]=today(); save(); const y=scrollY; render(); scrollTo(0,y) }
+function addChrono(jid,k){ const el=document.getElementById("in-"+k); const v=parseFloat(String(el.value).replace(",",".")); if(!(v>0)) return; const j=J(jid); (j.chronos[k]=j.chronos[k]||[]).push({id:uid(),d:new Date().toISOString(),v}); save(); render() }
+function delChrono(jid,k,cid){ if(!confirm("Supprimer ce chrono ?")) return; const j=J(jid); j.chronos[k]=j.chronos[k].filter(x=>x.id!==cid); save(); render() }
+function optionsGroupe(gid){
+  const g=G(gid), d=document.getElementById("dlg");
+  d.innerHTML=`<h3 style="margin-top:0">Groupe</h3><input id="nom" value="${esc(g.nom)}"><div class="row" style="margin-top:14px;justify-content:space-between"><button class="del" onclick="supprGroupe('${gid}')">Supprimer</button><span class="row"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="renomGroupe('${gid}')">OK</button></span></div>`;
   d.showModal();
 }
-function renommer(jid){ const n=document.getElementById("nom").value.trim(); if(n){db.jeunes.find(x=>x.id===jid).nom=n; save()} dlg.close(); render() }
-function supprimer(jid){ if(!confirm("Supprimer ce jeune et toute sa progression ?")) return; db.jeunes=db.jeunes.filter(x=>x.id!==jid); save(); dlg.close(); go({name:"liste"}) }
-function exporter(){ const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="bam-suivi-"+today()+".json"; a.click() }
-function importer(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.jeunes)) throw 0; if(!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return; db=d; save(); go({name:"liste"}) }catch(e){ alert("Fichier de sauvegarde invalide.") } }; r.readAsText(f) }
+function renomGroupe(gid){ const n=document.getElementById("nom").value.trim(); if(n){G(gid).nom=n; save()} dlg.close(); render() }
+function supprGroupe(gid){ const n=db.jeunes.filter(j=>j.gid===gid).length; if(!confirm(n?`Supprimer ce groupe et ses ${n} jeune(s), avec toute leur progression ?`:"Supprimer ce groupe ?")) return; db.jeunes=db.jeunes.filter(j=>j.gid!==gid); db.groupes=db.groupes.filter(g=>g.id!==gid); save(); dlg.close(); go({name:"groupes"}) }
+function optionsJeune(jid){
+  const j=J(jid), d=document.getElementById("dlg");
+  const opts=db.groupes.map(g=>`<option value="${g.id}" ${g.id===j.gid?"selected":""}>${esc(g.nom)}</option>`).join("");
+  d.innerHTML=`<h3 style="margin-top:0">${esc(j.nom)}</h3><input id="nom" value="${esc(j.nom)}"><p class="note" style="margin:12px 0 6px">Groupe</p><select id="grp" style="font:inherit;background:var(--k3);color:#fff;border:1px solid #3a3a3a;border-radius:10px;padding:11px 12px;width:100%">${opts}</select><div class="row" style="margin-top:14px;justify-content:space-between"><button class="del" onclick="supprimer('${jid}')">Supprimer</button><span class="row"><button class="btn ghost" onclick="dlg.close()">Annuler</button><button class="btn" onclick="majJeune('${jid}')">OK</button></span></div>`;
+  d.showModal();
+}
+function majJeune(jid){ const j=J(jid), n=document.getElementById("nom").value.trim(); if(n) j.nom=n; j.gid=document.getElementById("grp").value; save(); dlg.close(); render() }
+function supprimer(jid){ if(!confirm("Supprimer ce jeune et toute sa progression ?")) return; const gid=J(jid).gid; db.jeunes=db.jeunes.filter(x=>x.id!==jid); save(); dlg.close(); go({name:"groupe",id:gid}) }
+function exporter(){ const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="bam-jeune-"+today()+".json"; a.click() }
+function importer(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.jeunes)) throw 0; if(!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return; db=d; migrer(); save(); go({name:"groupes"}) }catch(e){ alert("Fichier de sauvegarde invalide.") } }; r.readAsText(f) }
 
 render();
 </script>
